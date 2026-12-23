@@ -1,0 +1,101 @@
+# Nightly logical backup of postgres-main to Cloudflare R2.
+# The archive is written to a shared emptyDir by the postgres client image, then
+# uploaded by the AWS CLI image using the R2 S3-compatible endpoint.
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: postgres-r2-backup
+  namespace: default
+spec:
+  schedule: "0 3 * * *"
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 1
+      ttlSecondsAfterFinished: 86400
+      template:
+        spec:
+          restartPolicy: Never
+          automountServiceAccountToken: false
+          initContainers:
+            - name: pg-dumpall
+              image: postgres:17-alpine
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -euo pipefail
+                  pg_dumpall \
+                    --host=postgres-main-rw.default.svc.cluster.local \
+                    --username=postgres \
+                    | gzip > /backup/dumpall.sql.gz
+                  # Refuse to hand an empty or truncated archive to the uploader.
+                  test -s /backup/dumpall.sql.gz
+                  gzip -t /backup/dumpall.sql.gz
+              env:
+                - name: PGPASSWORD
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-main-superuser
+                      key: password
+              resources:
+                requests:
+                  cpu: 100m
+                  memory: 128Mi
+                limits:
+                  cpu: 500m
+                  memory: 512Mi
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+          containers:
+            - name: upload-r2
+              image: amazon/aws-cli:latest
+              command:
+                - /bin/sh
+                - -c
+                - |
+                  set -euo pipefail
+                  test -s /backup/dumpall.sql.gz
+                  aws --endpoint-url "$R2_ENDPOINT" \
+                    s3 cp /backup/dumpall.sql.gz \
+                    "s3://${R2_BUCKET}/postgres/$(date -u +%Y-%m-%d)/dumpall.sql.gz"
+              env:
+                - name: AWS_DEFAULT_REGION
+                  value: auto
+                - name: R2_ENDPOINT
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-r2-backup-secret
+                      key: endpoint
+                - name: R2_BUCKET
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-r2-backup-secret
+                      key: bucket
+                - name: AWS_ACCESS_KEY_ID
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-r2-backup-secret
+                      key: access-key-id
+                - name: AWS_SECRET_ACCESS_KEY
+                  valueFrom:
+                    secretKeyRef:
+                      name: postgres-r2-backup-secret
+                      key: secret-access-key
+              resources:
+                requests:
+                  cpu: 50m
+                  memory: 64Mi
+                limits:
+                  cpu: 300m
+                  memory: 256Mi
+              volumeMounts:
+                - name: backup
+                  mountPath: /backup
+                  readOnly: true
+          volumes:
+            - name: backup
+              emptyDir: {}

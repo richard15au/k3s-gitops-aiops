@@ -10,8 +10,8 @@ set -uo pipefail
 
 INPUT="$(cat || true)"
 
-# Never run inside OmniRoute worker subprocesses
-if [[ "${OMNIROUTE_WORKER:-}" == "1" ]]; then
+# Never run inside worker subprocesses
+if [[ "${RICH_WORKER:-}" == "1" ]]; then
   echo "{}"
   exit 0
 fi

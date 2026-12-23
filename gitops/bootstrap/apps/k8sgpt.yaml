@@ -1,0 +1,39 @@
+# k8sgpt-operator from upstream Helm + values from this repo, plus the K8sGPT
+# CR that points the analyzer at OmniRoute and the n8n webhook sink.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: k8sgpt
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://charts.k8sgpt.ai/
+      chart: k8sgpt-operator
+      # Pin to a reviewed chart version after the first successful sync.
+      targetRevision: "*"
+      helm:
+        releaseName: k8sgpt
+        valueFiles:
+          - $values/gitops/apps/k8sgpt/values.yaml
+    - repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+      targetRevision: main
+      path: gitops/apps/k8sgpt
+      directory:
+        # values.yaml is Helm input, and secret-template.yaml holds placeholders
+        # applied out-of-band; only the K8sGPT CR is reconciled here.
+        include: k8sgpt-cr.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

@@ -1,0 +1,28 @@
+# Portfolio plus the Let's Encrypt ClusterIssuer it depends on: the root App
+# only walks gitops/bootstrap/apps, so the issuer in gitops/bootstrap/ is
+# reconciled here instead of being a manual step.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: portfolio
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+      targetRevision: main
+      path: gitops/apps/portfolio
+    - repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+      targetRevision: main
+      path: gitops/bootstrap
+      directory:
+        include: cert-manager-issuer.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

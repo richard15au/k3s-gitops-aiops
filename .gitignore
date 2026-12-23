@@ -9,3 +9,10 @@
 .claude/logs/
 .worktrees/
 # --- end rich-plugin ---
+
+# --- terraform ---
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+

@@ -1,0 +1,121 @@
+# Lean kube-prometheus-stack for a single 12 GB / 6 vCPU OVH vps3 node.
+# Target footprint ~0.8-1.6 GB RAM for the whole stack.
+# Grafana / Prometheus / Alertmanager are NodePort-only: the host firewall keeps
+# them private and `tailscale serve` proxies the tailnet to 127.0.0.1:<nodePort>.
+
+# --- Control-plane scrapers that do not exist on single-node K3s ---
+kubeControllerManager:
+  enabled: false
+kubeScheduler:
+  enabled: false
+kubeProxy:
+  enabled: false
+kubeEtcd:
+  enabled: false
+
+prometheus:
+  service:
+    type: NodePort
+    nodePort: 30900
+  prometheusSpec:
+    retention: 7d
+    retentionSize: 8GB
+    scrapeInterval: 30s
+    evaluationInterval: 30s
+    resources:
+      requests:
+        cpu: 200m
+        memory: 512Mi
+      limits:
+        cpu: 1000m
+        memory: 1024Mi
+    storageSpec:
+      volumeClaimTemplate:
+        spec:
+          storageClassName: local-path
+          accessModes:
+            - ReadWriteOnce
+          resources:
+            requests:
+              storage: 10Gi
+
+alertmanager:
+  service:
+    type: NodePort
+    nodePort: 30903
+  alertmanagerSpec:
+    resources:
+      requests:
+        cpu: 50m
+        memory: 64Mi
+      limits:
+        cpu: 200m
+        memory: 192Mi
+    # The bearer token is a Secret key, never a value in Git. Create it before
+    # the first sync:
+    #   kubectl -n monitoring create secret generic alertmanager-webhook-secret \
+    #     --from-literal=token=CHANGE_ME_WEBHOOK_BEARER_TOKEN
+    secrets:
+      - alertmanager-webhook-secret
+  config:
+    global:
+      resolve_timeout: 5m
+    route:
+      group_by:
+        - alertname
+        - namespace
+      group_wait: 30s
+      group_interval: 5m
+      repeat_interval: 12h
+      receiver: n8n-webhook
+    receivers:
+      - name: n8n-webhook
+        webhook_configs:
+          - url: http://n8n.default.svc.cluster.local:5678/webhook/alertmanager
+            send_resolved: true
+            http_config:
+              authorization:
+                type: Bearer
+                credentials_file: /etc/alertmanager/secrets/alertmanager-webhook-secret/token
+
+grafana:
+  enabled: true
+  ingress:
+    enabled: false
+  service:
+    type: NodePort
+    nodePort: 30300
+  resources:
+    requests:
+      cpu: 100m
+      memory: 128Mi
+    limits:
+      cpu: 500m
+      memory: 384Mi
+
+prometheusOperator:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi
+
+kube-state-metrics:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 200m
+      memory: 256Mi
+
+prometheus-node-exporter:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 64Mi
+    limits:
+      cpu: 200m
+      memory: 128Mi

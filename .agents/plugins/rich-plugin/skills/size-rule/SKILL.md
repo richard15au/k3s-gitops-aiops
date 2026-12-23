@@ -1,6 +1,6 @@
 ---
 name: size-rule
-description: "Decide whether a coding subtask is done directly by the orchestrator or delegated to an OmniRoute worker. Use before delegating anything, and when planning a spec."
+description: "Decide whether a coding subtask is done directly by the orchestrator or delegated to a worker. Use before delegating anything, and when planning a spec."
 ---
 
 # Size rule: direct or delegate?
@@ -15,7 +15,7 @@ Estimate the total change first (files touched, lines added or changed).
 - it is a one-line fix, a config change, a rename, or a small doc edit;
 - the task text you would write is as long as the code.
 
-**Delegate to OmniRoute** when any of these hold:
+**Delegate to worker** when any of these hold:
 - 3 or more files, or about 80+ changed lines in total;
 - a test suite or integration/E2E tests to write (`--role qa`);
 - independent subtasks that can run in parallel in git worktrees (`--worktree`);

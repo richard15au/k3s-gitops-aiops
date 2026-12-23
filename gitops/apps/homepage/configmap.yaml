@@ -1,0 +1,50 @@
+# Starter Homepage configuration. Replace <your-node>.<your-tailnet> with the
+# real Tailscale host; every link is a private tailnet URL.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-config
+  namespace: default
+  labels:
+    app: homepage
+data:
+  settings.yaml: |
+    title: Homelab
+    theme: dark
+    color: slate
+    headerStyle: clean
+    layout:
+      Platform:
+        style: row
+        columns: 3
+      AIOps:
+        style: row
+        columns: 4
+      Personal:
+        style: row
+        columns: 2
+  services.yaml: |
+    - Platform:
+        - Argo CD:
+            href: https://ovh-rich.tailcc682c.ts.net:8444
+            description: GitOps reconciliation
+        - Grafana:
+            href: https://ovh-rich.tailcc682c.ts.net:8443
+            description: Dashboards
+        - Prometheus:
+            href: https://ovh-rich.tailcc682c.ts.net:8447
+            description: Metrics (7d retention)
+        - Alertmanager:
+            href: https://ovh-rich.tailcc682c.ts.net:8448
+            description: Alert routing
+    - AIOps:
+        - n8n:
+            href: https://ovh-rich.tailcc682c.ts.net:8445
+            description: Webhook automation
+    - Personal:
+        - Vaultwarden:
+            href: https://ovh-rich.tailcc682c.ts.net
+            description: Passwords
+        - Portfolio:
+            href: https://portfolio.example.com
+            description: Public site

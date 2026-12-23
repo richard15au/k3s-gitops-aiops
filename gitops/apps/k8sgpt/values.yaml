@@ -1,0 +1,24 @@
+# Lean k8sgpt-operator values. The operator only reads cluster state (via the
+# chart's read-only ClusterRole) and forwards results to the webhook sink; it
+# never patches live resources.
+replicaCount: 1
+
+# The chart has moved the operator container resources between the top-level
+# `resources` key and `manager.resources` across releases; both are set so the
+# footprint stays bounded either way.
+resources:
+  requests:
+    cpu: 50m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+manager:
+  resources:
+    requests:
+      cpu: 50m
+      memory: 128Mi
+    limits:
+      cpu: 300m
+      memory: 256Mi

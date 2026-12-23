@@ -1,0 +1,73 @@
+# Internal OpenAI-compatible LLM gateway. ClusterIP only — never exposed
+# publicly; only in-cluster clients (k8sgpt, n8n, hermes) reach it.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: omniroute
+  namespace: default
+  labels:
+    app: omniroute
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: omniroute
+  template:
+    metadata:
+      labels:
+        app: omniroute
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: omniroute
+          image: ghcr.io/richard15au/omniroute:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: OPENAI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-secret
+                  key: openai-api-key
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-secret
+                  key: anthropic-api-key
+            - name: GEMINI_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-secret
+                  key: gemini-api-key
+            # Key that in-cluster clients must present as their bearer token.
+            - name: OMNIROUTE_CLIENT_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: omniroute-secret
+                  key: omniroute-client-key
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

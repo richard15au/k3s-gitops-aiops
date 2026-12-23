@@ -1,0 +1,26 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: postgres
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+    targetRevision: main
+    path: gitops/apps/postgres
+    directory:
+      # secret-template.yaml holds placeholders only; applied out-of-band so
+      # selfHeal cannot revert real credentials.
+      exclude: secret-template.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - ServerSideApply=true

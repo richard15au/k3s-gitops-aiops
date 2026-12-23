@@ -1,0 +1,24 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: n8n
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+    targetRevision: main
+    path: gitops/apps/n8n
+    directory:
+      # secret-template.yaml holds placeholders only; applied out-of-band so
+      # selfHeal cannot revert real credentials.
+      exclude: secret-template.yaml
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: default
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

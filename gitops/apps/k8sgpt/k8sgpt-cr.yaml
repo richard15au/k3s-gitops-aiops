@@ -1,0 +1,21 @@
+# K8sGPT analyzer pointed at the in-cluster OmniRoute gateway (OpenAI-compatible)
+# with findings shipped to the n8n webhook that opens remediation PRs.
+apiVersion: core.k8sgpt.ai/v1alpha1
+kind: K8sGPT
+metadata:
+  name: k8sgpt
+  namespace: default
+spec:
+  # Strip identifying data before anything leaves the cluster.
+  anonymize: true
+  ai:
+    enabled: true
+    backend: openai
+    model: deepseek/deepseek-v4.1-flash-1214
+    baseUrl: http://omniroute.default.svc.cluster.local:8080/v1
+    secret:
+      name: k8sgpt-omniroute-secret
+      key: openai-api-key
+  sink:
+    type: webhook
+    endpoint: http://n8n.default.svc.cluster.local:5678/webhook/k8sgpt

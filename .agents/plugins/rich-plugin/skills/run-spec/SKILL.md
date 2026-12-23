@@ -1,6 +1,6 @@
 ---
 name: run-spec
-description: "Implement a spec from vault/specs/<name>.md using the size rule, OmniRoute workers (with optional parallel worktrees), verification checks, changelog note, and PR."
+description: "Implement a spec from vault/specs/<name>.md using the size rule, AI/ML API workers (with optional parallel worktrees), verification checks, changelog note, and PR."
 ---
 
 # Run Spec Workflow
@@ -11,20 +11,20 @@ Implement `vault/specs/<spec-name>.md`. You are the orchestrator: plan, delegate
 
 0. **Select spec**: If the user didn't name a spec, list `vault/specs/` (skip `_template.md`) and ask which one to implement. If the user explicitly asks to use workers or skip workers, follow that instead of `size-rule`.
 1. **Read the spec**: Read `vault/specs/<spec-name>.md`. Open `vault/architecture/` notes only if the spec links them.
-2. **Apply `size-rule`**: Load the `size-rule` skill and state in one line whether you will implement directly or delegate to OmniRoute workers, and why.
+2. **Apply `size-rule`**: Load the `size-rule` skill and state in one line whether you will implement directly or delegate to workers, and why.
 3. **Create a branch**: Work on `feat/<spec-name>` (never commit or push directly to `main`).
 4. **Execute**:
    - **Direct**: Implement the change yourself with unit tests.
    - **Delegate**: Split the spec into coherent subtasks. Write each task in clear English with: goal, target files, acceptance check, and skills to apply (`minimal-code`, `ui-design`, `obsidian-docs`, etc.). Run each worker with:
      ```bash
-     python3 .agents/plugins/rich-plugin/scripts/omniroute_worker.py --role builder "<task>"
+     python3 .agents/plugins/rich-plugin/scripts/worker.py --role builder "<task>"
      ```
      - Use `--role qa` for integration/E2E tests and `--role docs` for vault notes.
      - For long task prompts, write `.agents/logs/task-<n>.md` and pass `@.agents/logs/task-<n>.md`.
      - For independent subtasks touching **different files**, run them in parallel with `--worktree`:
        ```bash
-       python3 .agents/plugins/rich-plugin/scripts/omniroute_worker.py --role builder --worktree a "<task a>" &
-       python3 .agents/plugins/rich-plugin/scripts/omniroute_worker.py --role builder --worktree b "<task b>" &
+       python3 .agents/plugins/rich-plugin/scripts/worker.py --role builder --worktree a "<task a>" &
+       python3 .agents/plugins/rich-plugin/scripts/worker.py --role builder --worktree b "<task b>" &
        wait
        ```
        Then for each worktree: inspect `git diff HEAD...worker/<name>`, `git merge --squash worker/<name>`, and clean up with `git worktree remove .worktrees/<name> && git branch -D worker/<name>`.
