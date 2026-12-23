@@ -1,0 +1,21 @@
+# Tailscale Kubernetes Operator values for the single-node OVH vps3 (12 GB RAM).
+#
+# `oauth` is intentionally empty: the operator reads the pre-created
+# `operator-oauth` Secret in the `tailscale` namespace (keys `client_id` and
+# `client_secret`). Never commit real OAuth credentials — secret-template.yaml
+# holds the placeholder, applied out-of-band before the first sync.
+oauth: {}
+
+operatorConfig:
+  # Operator itself uses tag:k8s-operator so it can tag proxy pods with tag:k8s.
+  defaultTags: "tag:k8s-operator"
+  resources:
+    requests:
+      cpu: 25m
+      memory: 64Mi
+    limits:
+      cpu: 250m
+      memory: 192Mi
+
+proxyConfig:
+  defaultTags: "tag:k8s"

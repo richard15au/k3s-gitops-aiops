@@ -1,0 +1,25 @@
+# Tailnet-only Vaultwarden: https://vaultwarden.<tailnet>.ts.net
+# No `tailscale.com/funnel` annotation: reachable from the tailnet only.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: vaultwarden
+  namespace: default
+  labels:
+    app: vaultwarden
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - vaultwarden
+  rules:
+    - host: vaultwarden
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vaultwarden
+                port:
+                  number: 80
