@@ -25,10 +25,9 @@ spec:
             - name: http
               containerPort: 3000
           env:
-            # Homepage refuses requests whose Host header is not listed here; the
-            # host must match what `tailscale serve` forwards (HTTPS port 8446).
+            # Homepage refuses requests whose Host header is not listed here.
             - name: HOMEPAGE_ALLOWED_HOSTS
-              value: "<your-node>.<your-tailnet>.ts.net:8446"
+              value: "homepage.tailcc682c.ts.net"
           readinessProbe:
             tcpSocket:
               port: http
