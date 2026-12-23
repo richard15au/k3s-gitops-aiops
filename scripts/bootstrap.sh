@@ -231,6 +231,7 @@ stage_9_argocd() {
     --set applicationSet.enabled=false \
     --set server.service.type=NodePort \
     --set server.service.nodePortHttp=30444 \
+    --set server.service.nodePortHttps=30449 \
     --set 'configs.params.server\.insecure=true' \
     --set controller.resources.requests.cpu=100m \
     --set controller.resources.requests.memory=256Mi \
