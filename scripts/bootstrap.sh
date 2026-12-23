@@ -87,6 +87,12 @@ stage_2_firewall() {
   # Private: everything else rides the Tailscale interface (SSH, K3s API 6443,
   # NodePorts 30000-32767 fronted by `tailscale serve`).
   ufw allow in on tailscale0 comment 'Tailscale private network'
+  # Kubernetes (K3s + Cilium) pod & service CIDRs must reach the local API
+  # server (6443) and route pod-to-service / pod-to-internet traffic.
+  ufw allow from 10.42.0.0/16 to any comment 'K3s pod CIDR'
+  ufw allow from 10.43.0.0/16 to any comment 'K3s service CIDR'
+  ufw route allow from 10.42.0.0/16 to any comment 'K3s pod forwarding'
+  ufw route allow from 10.43.0.0/16 to any comment 'K3s service forwarding'
   # Kept open during bootstrap; `--lock-ssh` removes it at the end of the run.
   ufw allow 22/tcp comment 'Temporary public SSH - removed by --lock-ssh'
   ufw --force enable
