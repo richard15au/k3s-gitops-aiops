@@ -26,30 +26,24 @@ data:
   services.yaml: |
     - Platform:
         - Argo CD:
-            href: https://<your-node>.<your-tailnet>.ts.net/argocd
+            href: https://ovh-rich.tailcc682c.ts.net:8444
             description: GitOps reconciliation
         - Grafana:
-            href: https://<your-node>.<your-tailnet>.ts.net/grafana
+            href: https://ovh-rich.tailcc682c.ts.net:8443
             description: Dashboards
         - Prometheus:
-            href: https://<your-node>.<your-tailnet>.ts.net/prometheus
+            href: https://ovh-rich.tailcc682c.ts.net:8447
             description: Metrics (7d retention)
         - Alertmanager:
-            href: https://<your-node>.<your-tailnet>.ts.net/alertmanager
+            href: https://ovh-rich.tailcc682c.ts.net:8448
             description: Alert routing
     - AIOps:
         - n8n:
-            href: https://<your-node>.<your-tailnet>.ts.net/n8n
+            href: https://ovh-rich.tailcc682c.ts.net:8445
             description: Webhook automation
-        - Hermes:
-            href: https://<your-node>.<your-tailnet>.ts.net/hermes
-            description: Remediation agent (PR-only)
-        - OmniRoute:
-            href: https://<your-node>.<your-tailnet>.ts.net/omniroute
-            description: LLM gateway
     - Personal:
         - Vaultwarden:
-            href: https://<your-node>.<your-tailnet>.ts.net/vault
+            href: https://ovh-rich.tailcc682c.ts.net
             description: Passwords
         - Portfolio:
             href: https://portfolio.example.com

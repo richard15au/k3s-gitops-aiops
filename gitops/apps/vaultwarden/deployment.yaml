@@ -35,10 +35,9 @@ spec:
               value: "80"
             - name: DATA_FOLDER
               value: /data
-            # Public URL of the tailnet endpoint; replace <your-node> and
-            # <your-tailnet> with the real Tailscale names.
+            # Tailnet HTTPS endpoint served via `tailscale serve`.
             - name: DOMAIN
-              value: "https://<your-node>.<your-tailnet>.ts.net"
+              value: "https://ovh-rich.tailcc682c.ts.net"
             - name: ADMIN_TOKEN
               valueFrom:
                 secretKeyRef:
