@@ -1,0 +1,72 @@
+# AIOps remediation agent: receives findings, asks OmniRoute for a fix and
+# proposes it as a GitHub PR against gitops/. It holds no cluster credentials
+# and never patches live resources. ClusterIP only.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: hermes
+  namespace: default
+  labels:
+    app: hermes
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: hermes
+  template:
+    metadata:
+      labels:
+        app: hermes
+    spec:
+      automountServiceAccountToken: false
+      containers:
+        - name: hermes
+          image: ghcr.io/richard15au/hermes:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 8000
+          env:
+            - name: PORT
+              value: "8000"
+            - name: N8N_WEBHOOK_BASE_URL
+              value: http://n8n.default.svc.cluster.local:5678/webhook
+            - name: OMNIROUTE_BASE_URL
+              value: http://omniroute.default.svc.cluster.local:8080/v1
+            - name: OMNIROUTE_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-secret
+                  key: omniroute-api-key
+            - name: WEBHOOK_AUTH_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-secret
+                  key: webhook-auth-token
+            - name: GITHUB_PR_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: hermes-secret
+                  key: github-pr-token
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 15
+            periodSeconds: 20
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+                - ALL

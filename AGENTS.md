@@ -36,7 +36,7 @@
   - **CloudNativePG** operator running `postgres-main` (PostgreSQL 17 + `pgvector`, `15Gi` `local-path` PVC, DNS `postgres-main-rw.default.svc.cluster.local:5432`, separate DB/user per app, daily compressed `pg_dumpall` CronJob → Cloudflare R2).
 - **Repository Layout:**
   - `scripts/bootstrap.sh` — idempotent Ubuntu 24.04 host bootstrap + stage verification.
-  - `infra/` — Terraform / OpenTofu (Cloudflare R2 remote state, public portfolio DNS only, R2 backup bucket & lifecycle rules).
+  - `infra/` — **Terraform** (not OpenTofu; Cloudflare R2 remote state, public portfolio DNS only, R2 backup bucket & lifecycle rules).
   - `gitops/bootstrap/root-app.yaml` — Argo CD App-of-Apps root manifest.
   - `gitops/apps/` — `postgres`, `monitoring`, `k8sgpt`, `portfolio`, `vaultwarden`, `homepage`, `n8n`, `omniroute`, `hermes`.
 

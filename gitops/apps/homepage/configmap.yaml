@@ -1,0 +1,56 @@
+# Starter Homepage configuration. Replace <your-node>.<your-tailnet> with the
+# real Tailscale host; every link is a private tailnet URL.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: homepage-config
+  namespace: default
+  labels:
+    app: homepage
+data:
+  settings.yaml: |
+    title: Homelab
+    theme: dark
+    color: slate
+    headerStyle: clean
+    layout:
+      Platform:
+        style: row
+        columns: 3
+      AIOps:
+        style: row
+        columns: 4
+      Personal:
+        style: row
+        columns: 2
+  services.yaml: |
+    - Platform:
+        - Argo CD:
+            href: https://<your-node>.<your-tailnet>.ts.net/argocd
+            description: GitOps reconciliation
+        - Grafana:
+            href: https://<your-node>.<your-tailnet>.ts.net/grafana
+            description: Dashboards
+        - Prometheus:
+            href: https://<your-node>.<your-tailnet>.ts.net/prometheus
+            description: Metrics (7d retention)
+        - Alertmanager:
+            href: https://<your-node>.<your-tailnet>.ts.net/alertmanager
+            description: Alert routing
+    - AIOps:
+        - n8n:
+            href: https://<your-node>.<your-tailnet>.ts.net/n8n
+            description: Webhook automation
+        - Hermes:
+            href: https://<your-node>.<your-tailnet>.ts.net/hermes
+            description: Remediation agent (PR-only)
+        - OmniRoute:
+            href: https://<your-node>.<your-tailnet>.ts.net/omniroute
+            description: LLM gateway
+    - Personal:
+        - Vaultwarden:
+            href: https://<your-node>.<your-tailnet>.ts.net/vault
+            description: Passwords
+        - Portfolio:
+            href: https://portfolio.example.com
+            description: Public site

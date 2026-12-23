@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (git-ignored) and fill in real values.
+# Placeholders only - never commit real account ids, domain names or IPs.
+
+cloudflare_account_id = "00000000000000000000000000000000"
+cloudflare_zone_id    = "00000000000000000000000000000000"
+portfolio_domain      = "portfolio.example.com"
+vps_ipv4              = "203.0.113.10" # documentation range placeholder
+r2_backup_bucket_name = "k3s-postgres-backups"
+backup_retention_days = 30

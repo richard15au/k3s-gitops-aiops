@@ -1,0 +1,53 @@
+# Single-node PostgreSQL 17 for every stateful app on the platform.
+# Application role credentials live in the Secrets described by
+# secret-template.yaml (placeholders only, applied out-of-band).
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: postgres-main
+  namespace: default
+spec:
+  instances: 1
+  # Vanilla CNPG image: runs as the postgres user (UID 26) that CNPG requires.
+  # pgvector is not bundled upstream. To enable it, mount the CNPG extension
+  # image as a Kubernetes image volume
+  # (ghcr.io/cloudnative-pg/pgvector:0.8.0-17-trixie) or build an image FROM
+  # this one with the vector extension present, then add
+  # `CREATE EXTENSION IF NOT EXISTS vector;` to postInitApplicationSQL.
+  imageName: ghcr.io/cloudnative-pg/postgresql:17
+  # Operator-managed superuser Secret (postgres-main-superuser), consumed by the
+  # nightly backup CronJob.
+  enableSuperuserAccess: true
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      cpu: 1500m
+      memory: 1536Mi
+  storage:
+    size: 15Gi
+    storageClassName: local-path
+  bootstrap:
+    initdb:
+      database: app
+      owner: app
+      encoding: UTF8
+      # One database per app; passwords are reconciled from the Secrets below.
+      postInitSQL:
+        - CREATE ROLE n8n LOGIN
+        - CREATE DATABASE n8n OWNER n8n
+        - CREATE ROLE portfolio LOGIN
+        - CREATE DATABASE portfolio OWNER portfolio
+  managed:
+    roles:
+      - name: n8n
+        ensure: present
+        login: true
+        passwordSecret:
+          name: postgres-n8n-secret
+      - name: portfolio
+        ensure: present
+        login: true
+        passwordSecret:
+          name: postgres-portfolio-secret
