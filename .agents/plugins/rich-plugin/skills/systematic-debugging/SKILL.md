@@ -27,6 +27,6 @@ Never guess-and-patch. Find and prove the root cause before changing application
 - Verify no other callers or related paths share the same bug.
 
 ### 4. Minimal Fix + Regression Test
-- Apply the `size-rule` skill: fix small bugs directly, or delegate larger multi-file fixes to an OmniRoute worker with the confirmed root cause in the task prompt.
+- Apply the `size-rule` skill: fix small bugs directly, or delegate larger multi-file fixes to a worker with the confirmed root cause in the task prompt.
 - Add or update a regression test that fails without the fix and passes with it.
 - Run the full verification commands in `.agents/stack.json` (`typecheck`, `lint`, `test`) and inspect `git diff` to ensure no unrelated changes crept in.

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Scaffold the RichPlugin agent stack in any git project (Antigravity + OmniRoute).
+# Scaffold the RichPlugin agent stack in any git project (Antigravity + AI/ML API).
 # Only adds what is missing; never overwrites existing files.
 # Usage: init.sh [project-dir]
 set -euo pipefail
@@ -81,10 +81,10 @@ fi
 
 GLOBAL_ENV="$HOME/.config/rich-plugin/env"
 if [[ ! -f "$GLOBAL_ENV" ]]; then
-  echo "note    global OmniRoute config not found at $GLOBAL_ENV"
-  echo "        copy $T/env.example to $GLOBAL_ENV and set OMNIROUTE_BASE_URL, OMNIROUTE_API_KEY, OMNIROUTE_MODEL"
+  echo "note    AI/ML API config not found at $GLOBAL_ENV"
+  echo "        copy $T/env.example to $GLOBAL_ENV and set AIMLAPI_API_KEY"
 else
-  echo "ok      global OmniRoute config present ($GLOBAL_ENV)"
+  echo "ok      AI/ML API config present ($GLOBAL_ENV)"
 fi
 
 echo "done"

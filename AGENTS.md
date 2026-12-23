@@ -5,15 +5,15 @@
 ---
 
 ## 1. RichPlugin Workflow (Mandatory)
-- **Installed plugins:** `.agents/plugins/rich-plugin/`, `.agents/plugins/ecc` (symlinked), `.agents/plugins/ponytail` (symlinked), with repo config in `.agents/stack.json` and global OmniRoute credentials in `~/.config/rich-plugin/env` (**never read, print, or commit secrets**).
+- **Installed plugins:** `.agents/plugins/rich-plugin/`, `.agents/plugins/ecc` (symlinked), `.agents/plugins/ponytail` (symlinked), with repo config in `.agents/stack.json` and global AI/ML API credentials in `~/.config/rich-plugin/env` (**never read, print, or commit secrets**).
 - **Orchestrator role:** Plan, delegate, review diffs, run verification checks, and manage git branches/commits/PRs. Keep your own reading small and focused.
 - **Apply `size-rule` before writing code or manifests:**
   - **Direct (do it yourself):** ≤ 2 files and ~60 changed lines, one-line fixes, config tweaks, or small doc edits.
-  - **Delegate to OmniRoute workers:** ≥ 3 files or ~80+ lines, multi-manifest scaffolds, test suites (`--role qa`), or larger architecture/changelog docs (`--role docs`).
+  - **Delegate to AI/ML API workers:** ≥ 3 files or ~80+ lines, multi-manifest scaffolds, test suites (`--role qa`), or larger architecture/changelog docs (`--role docs`).
   - Run workers detached with log output:
     ```bash
     mkdir -p .agents/logs
-    python3 .agents/plugins/rich-plugin/scripts/omniroute_worker.py --role builder --max-turns 65 @.agents/logs/task.md > .agents/logs/w-<name>.out 2>&1; echo "exit $?" >> .agents/logs/w-<name>.out
+    python3 .agents/plugins/rich-plugin/scripts/worker.py --role builder --max-turns 65 @.agents/logs/task.md > .agents/logs/w-<name>.out 2>&1; echo "exit $?" >> .agents/logs/w-<name>.out
     ```
 - **Worker completion & review:**
   - Do **not** poll workers in a tight loop; rely on background task notifications and report completion promptly.
@@ -60,7 +60,7 @@
 ---
 
 ## 4. Host Split & Verification Commands
-- **This Oracle orchestrator VM:** Has `bash`, `python3` (`PyYAML`), `gh`, and OmniRoute. Does **not** have `terraform`, `tofu`, `kubectl`, `helm`, `kustomize`, or `shellcheck` installed locally.
+- **This Oracle orchestrator VM:** Has `bash`, `python3` (`PyYAML`), `gh`, and AI/ML API RichPlugin workers. Does **not** have `terraform`, `tofu`, `kubectl`, `helm`, `kustomize`, or `shellcheck` installed locally.
 - **Always run before finishing changes (configured in `.agents/stack.json`):**
   - YAML validation (`python3` + `yaml.safe_load_all` over `gitops/**/*.yaml`)
   - Shell syntax check (`bash -n scripts/*.sh`)
