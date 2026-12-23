@@ -11,7 +11,7 @@ spec:
   ai:
     enabled: true
     backend: openai
-    model: gpt-4o-mini
+    model: deepseek/deepseek-v4.1-flash-1214
     baseUrl: http://omniroute.default.svc.cluster.local:8080/v1
     secret:
       name: k8sgpt-omniroute-secret
