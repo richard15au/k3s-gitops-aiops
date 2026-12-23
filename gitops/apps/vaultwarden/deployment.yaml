@@ -1,5 +1,5 @@
-# Private Bitwarden-compatible vault. No Ingress: reached only through
-# `tailscale serve` so clients get a valid *.ts.net certificate.
+# Private Bitwarden-compatible vault. Reached only over the tailnet through the
+# Tailscale operator Ingress (ingress.yaml), which serves a valid *.ts.net cert.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -35,9 +35,9 @@ spec:
               value: "80"
             - name: DATA_FOLDER
               value: /data
-            # Tailnet HTTPS endpoint served via `tailscale serve`.
+            # Tailnet HTTPS endpoint served by the Tailscale operator Ingress.
             - name: DOMAIN
-              value: "https://ovh-rich.tailcc682c.ts.net"
+              value: "https://vaultwarden.tailcc682c.ts.net"
             - name: ADMIN_TOKEN
               valueFrom:
                 secretKeyRef:

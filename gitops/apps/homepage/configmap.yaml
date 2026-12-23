@@ -1,5 +1,5 @@
-# Starter Homepage configuration. Replace <your-node>.<your-tailnet> with the
-# real Tailscale host; every link is a private tailnet URL.
+# Starter Homepage configuration. Every private link is a port-free tailnet URL
+# served by the Tailscale operator Ingresses; only Portfolio is public.
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -26,24 +26,24 @@ data:
   services.yaml: |
     - Platform:
         - Argo CD:
-            href: https://ovh-rich.tailcc682c.ts.net:8444
+            href: https://argocd.tailcc682c.ts.net
             description: GitOps reconciliation
         - Grafana:
-            href: https://ovh-rich.tailcc682c.ts.net:8443
+            href: https://grafana.tailcc682c.ts.net
             description: Dashboards
         - Prometheus:
-            href: https://ovh-rich.tailcc682c.ts.net:8447
+            href: https://prometheus.tailcc682c.ts.net
             description: Metrics (7d retention)
         - Alertmanager:
-            href: https://ovh-rich.tailcc682c.ts.net:8448
+            href: https://alertmanager.tailcc682c.ts.net
             description: Alert routing
     - AIOps:
         - n8n:
-            href: https://ovh-rich.tailcc682c.ts.net:8445
+            href: https://n8n.tailcc682c.ts.net
             description: Webhook automation
     - Personal:
         - Vaultwarden:
-            href: https://ovh-rich.tailcc682c.ts.net
+            href: https://vaultwarden.tailcc682c.ts.net
             description: Passwords
         - Portfolio:
             href: https://portfolio.example.com

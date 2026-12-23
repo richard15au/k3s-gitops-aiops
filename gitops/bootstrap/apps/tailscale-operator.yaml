@@ -1,0 +1,41 @@
+# Tailscale Kubernetes Operator from upstream Helm + values from this repo.
+# The operator reconciles the tailnet-only Ingresses in
+# gitops/apps/tailscale-operator so every private app gets a port-free
+# https://<app>.<tailnet>.ts.net URL instead of a NodePort behind `tailscale serve`.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: tailscale-operator
+  namespace: argocd
+  finalizers:
+    - resources-finalizer.argocd.argoproj.io
+spec:
+  project: default
+  sources:
+    - repoURL: https://pkgs.tailscale.com/helmcharts
+      chart: tailscale-operator
+      # Pin to a reviewed chart version after the first successful sync.
+      targetRevision: "*"
+      helm:
+        releaseName: tailscale-operator
+        valueFiles:
+          - $values/gitops/apps/tailscale-operator/values.yaml
+    - repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+      targetRevision: main
+      ref: values
+    - repoURL: https://github.com/richard15au/k3s-gitops-aiops.git
+      targetRevision: main
+      path: gitops/apps/tailscale-operator
+      directory:
+        # values.yaml is Helm input and secret-template.yaml holds placeholders
+        # applied out-of-band; only the Ingresses are reconciled here.
+        exclude: "{values.yaml,secret-template.yaml}"
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: tailscale
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
+    syncOptions:
+      - CreateNamespace=true

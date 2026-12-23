@@ -1,0 +1,25 @@
+# Tailnet-only Homepage dashboard: https://homepage.<tailnet>.ts.net
+# No `tailscale.com/funnel` annotation: reachable from the tailnet only.
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: homepage
+  namespace: default
+  labels:
+    app: homepage
+spec:
+  ingressClassName: tailscale
+  tls:
+    - hosts:
+        - homepage
+  rules:
+    - host: homepage
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: homepage
+                port:
+                  number: 80
