@@ -19,3 +19,4 @@ operatorConfig:
 
 proxyConfig:
   defaultTags: "tag:k8s"
+  defaultProxyClass: "default-perf"

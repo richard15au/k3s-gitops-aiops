@@ -1,0 +1,16 @@
+# Default ProxyClass applied to every Tailscale Operator proxy pod.
+# Disables UDP GSO and PMTUD inside the proxy container to prevent packet drops
+# and stalled JS/TLS transfers when running over Cilium VXLAN.
+apiVersion: tailscale.com/v1alpha1
+kind: ProxyClass
+metadata:
+  name: default-perf
+spec:
+  statefulSet:
+    pod:
+      tailscaleContainer:
+        env:
+          - name: TS_DEBUG_DISABLE_UDP_GSO
+            value: "true"
+          - name: TS_DEBUG_DISABLE_PMTUD
+            value: "true"
