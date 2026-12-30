@@ -42,9 +42,6 @@ data:
             href: https://n8n.tailcc682c.ts.net
             description: Webhook automation
     - Personal:
-        - Vaultwarden:
-            href: https://vaultwarden.tailcc682c.ts.net
-            description: Passwords
         - Portfolio:
             href: https://portfolio.example.com
             description: Public site
