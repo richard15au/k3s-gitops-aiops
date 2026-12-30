@@ -25,9 +25,6 @@ serve() {
   tailscale serve --bg --https="$https_port" "http://127.0.0.1:$node_port"
 }
 
-# Vaultwarden owns the default HTTPS port so Bitwarden mobile/web clients work
-# without a custom port.
-serve vaultwarden 443 30443
 serve grafana 8443 30300
 serve argocd 8444 30444
 serve n8n 8445 30678

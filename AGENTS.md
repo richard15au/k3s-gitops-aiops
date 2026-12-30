@@ -38,15 +38,15 @@
   - `scripts/bootstrap.sh` — idempotent Ubuntu 24.04 host bootstrap + stage verification.
   - `infra/` — **Terraform** (not OpenTofu; Cloudflare R2 remote state, public portfolio DNS only, R2 backup bucket & lifecycle rules).
   - `gitops/bootstrap/root-app.yaml` — Argo CD App-of-Apps root manifest.
-  - `gitops/apps/` — `postgres`, `monitoring`, `k8sgpt`, `portfolio`, `vaultwarden`, `homepage`, `n8n`, `omniroute`, `hermes`.
+  - `gitops/apps/` — `postgres`, `monitoring`, `k8sgpt`, `portfolio`, `homepage`, `n8n`, `omniroute`, `hermes`, `tailscale-operator` (Vaultwarden removed in favor of local-first RichVault on Windows).
 
 ---
 
 ## 3. Non-Negotiable Security & Operational Rules
 1. **Strict Public vs. Private Isolation:**
    - **Public (Traefik `Ingress` + `cert-manager` TLS):** `portfolio` **only** — completely public, read-only, zero authentication (no OAuth/Entra ID). Future video showcase assets must be served from Cloudflare R2 or YouTube embeds, never from K3s disk.
-   - **Private (NO public Traefik `Ingress`):** `argocd`, `vaultwarden`, `homepage`, `n8n`, `omniroute`, `hermes`, `grafana`, `prometheus`, `alertmanager`. Access strictly over host-level **Tailscale** (`100.x.y.z` / `*.ts.net` via `tailscale serve`).
-   - **Vaultwarden:** Must always enforce `SIGNUPS_ALLOWED=false` and be exposed privately over HTTPS via `tailscale serve` so Bitwarden clients receive valid `*.ts.net` TLS certs.
+   - **Private (NO public Traefik `Ingress`):** `argocd`, `homepage`, `n8n`, `omniroute`, `hermes`, `grafana`, `prometheus`, `alertmanager`. Access strictly over **Tailscale** (`ingressClassName: tailscale` via Tailscale Kubernetes Operator → `https://<app>.tailcc682c.ts.net`).
+   - **Master Secrets:** Stored locally in **RichVault** on Windows; pushed out-of-band to encrypted K3s `Secret`s on `ovh-rich` (never committed to Git).
 2. **AIOps Read-Only / PR-Only Rule:**
    - AI agents (`K8sGPT Operator` with `--anonymize` & read-only RBAC, `OmniRoute`, `n8n`, `Hermes`) must **never** patch live cluster resources directly.
    - All remediations flow through: `Prometheus/Alertmanager` or `K8sGPT` → authenticated `n8n` webhook → `OmniRoute` analysis → **GitHub PR** on `gitops/` → human merge → **Argo CD** sync.
